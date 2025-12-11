@@ -1,117 +1,226 @@
-# Final Project
+# 🎮 MystiaJungle
+## 📌 Overview
+The game draws strong inspiration from the survival-adventure spirit of Jumanji storyline, with the  where characters are trapped into a dangerous, unpredictable game world filled with escalating challenges. Similarly, this game places the player inside a magical game world where they get stuck into. it is a big jungle realm they must escape by overcoming trials, defeating creatures. To return to reality, the player must conquer different regions (Scorching wilds - hot region; Frozen Platau - cold region) to find the sacred key, which is the only way to unlock the final gate
 
--   [ ] Read the [project requirements](https://vikramsinghmtl.github.io/420-5P6-Game-Programming/project/requirements).
--   [ ] Replace the sample proposal below with the one for your game idea.
--   [ ] Get the proposal greenlit by Vik.
--   [ ] Place any assets in `assets/` and remember to update `src/config.json`.
--   [ ] Decide on a height and width inside `src/globals.js`. The height and width will most likely be determined based on the size of the assets you find.
--   [ ] Start building the individual components of your game, constantly referring to the proposal you wrote to keep yourself on track.
--   [ ] Good luck, you got this!
+## Requirements
+### Control scheme: 
 
----
+- Player moves using W/A/S/D keys
+- Player hit spaceBar to start a Sword swinging
+- If player can gain ability as they progress deeper in the region and collect the **crystal** and **fire-torch** item; hit J (first ability) or K (second ability) 
+- Player starts playing after the FallingDownToEarthState, meaning they just get pulled to this mysterial game world. 
+- Player has 3-lives, meaning they can be dead and revive, the FallingDownToEarthState comes in to play again. 
+- If Player dead and have no lives left, they lose and game over.
+- Player can discover the map to find our the mini boss to get the key so he can progress to another regions, and finally meet the big boss.
+- Player escape the game world once they are holding the key enter the escape gate.
+- Player can kill creatures and big boss with his abilities.
+- His initial ability can be good for easy creatures, but can be not efficient or not sufficient for later regions and the big boss as it can take long or harder. 
+Futher development:
++ Since we have the time limit, if the time runs out and he still unable to get the key they he also lose. (nice-to-have)
++ Player can break the barrier, remove object like tree etc, to make his way faster to find the key.
 
-# Sample Proposal - Pokémon the Trading Card Game
+### 🔁 Core Gameplay Loop and requirements
+1. Explore an open map with different themed regions: 🔥 Scorching Wilds (Hot Region); ❄ Frozen Plateau (Cold Region)
+2. Fight enemies with AI behaviors
+3. Collect items (optional) and optionally unlock abilities
+4. Defeat mini-bosses to open new regions
+5. Face the final boss and collect the key to finish the game
 
-> [!note]
-> This was taken from a project I did in university so the scope is **much** larger than what I'm expecting from you in terms of number of features!
 
-## ✒️ Description
+## Class Diagram
 
-In this turn-based battle card game, players assume the role of a Pokémon trainer and use their Pokémon to battle their opponent's Pokémon. Players play Pokémon to the field and attack their opponent's Pokémon. A Pokémon that has sustained enough damage is Knocked Out, and the player who knocked it out draws a Prize card. There are usually six Prize cards, and the primary win condition is to draw all of them. Other ways to win are by knocking out all the Pokémon the opponent has on the field so that the opponent has none left, or if at the beginning of their opponent's turn there are no cards left to draw in the opponent's deck.
+![Flowchart](assets/diagrams/class-diagram-1.png)
+![Flowchart](assets/diagrams/class-diagram-2.png)
 
-## 🕹️ Gameplay
 
-Players begin by having one player select heads or tails, and the other flips a coin; the winner of the coin flip will decide who goes first or second. The player going first cannot attack their first turn, unless the card says otherwise. (Dice may be used in place of coins, with even numbers representing heads and odd numbers representing tails). Players then shuffle their decks and draw seven cards, then play one Basic Pokémon onto the field. This Pokémon is known as the Active Pokémon and is usually the one that attacks and receives damage. If a player does not have any Basic Pokémon, they must shuffle and draw a new hand, and the opponent may draw one additional card. Once both players have at least one Basic Pokémon, they can play up to five more Basic Pokémon onto their "Bench" (representing the maximum-carry limit of six from the video games). Players then take the top six cards of their deck and place them to the side as Prize Cards. Play then begins with the player who won the coin flip.
 
-Play alternates between players who may take several actions during their turn, including playing new Basic Pokémon, evolving their Pokémon, playing Trainer cards and Energy cards, and using Pokémon Abilities. A player may also retreat their Active Pokémon, switching the Active Pokémon with one on the Bench. At the end of their turn, a player may use one of their Active Pokémon's attacks, provided the prerequisite amount and types of Energy are attached to that Pokémon. Effects from that attack are then activated and damage may be placed on the Defending Pokémon; some attacks simply have effects but do not do damage. Damage may be modified depending on whether the defender has a weakness or a resistance to the attacker's Pokémon type. If the final damage exceeds the defending Pokémon's HP, it is Knocked Out, and the active player takes a prize card and ends their turn.
+## Game Entities Summary
+### Player 
+Managed with state machine system: 
+- `IdleState`
+- `WalkingState`
+- `SwordSwingState`
+- `PerformFireFlameState`
+- `PerformFrozenFlameState`
+- `FallingDownToEartthState`
 
-This implementation of _Pokémon the Trading Card Game_ is a single player experience with an AI. The game is played primarily with the mouse to interact with the cards and general GUI. The players can optionally hit `M` on their keyboard to mute all game sounds.
+### 👾 Creatures AI Design
+- Patrol logic: creatures movement with a certain patern like left, right, up, down.
+- Chasing Logic: If player come close within certain radius, creatures start to chase player, the speed increase. 
+- Attack Logic: when get close to player, they start to attack player
+- UI look: they move left and right, not all direction 
 
-## 📃 Requirements
+#### Creature Escalation (Easy -> Hard)
+- **Early creatures** small, easy - **Spider**, **Pinkbat** 
 
-> [!note]
-> This was a web project so that's why you'll see requirements about logging in and uploading data which for you is irrelevant. Focus more on the requirements describing actions taken for gameplay.
+- **Mid creature**: more in quantity, a bit stronger, more variety: **bomberplant** in addition to spider, pinkbat  
+ **Bomberplant** has different behavior, they stay still. But it explodes the player if player accidentially step on thems. 
+- **Final creature** player faces with **WaredenBear** - the final boss, keeper of the Escape:
+ + Higher HP
+ + Larger hitbox
+ + Stronger damage
+ + Maybe slower movement 
 
-1. The user shall register to be able to login.
-2. The user shall login to be able to play a game.
-3. The user shall upload a valid deck file.
-4. The user shall upload a valid cards file.
-5. The user shall upload a valid abilities file.
-6. The user shall select which deck they will use in the game.
-7. The user shall select which deck the AI will use in the game.
-8. The system shall "flip a coin" to decide which player goes first.
-9. The system shall shuffle the user's deck.
-10. The system shall draw the top 7 cards from the user's deck.
-11. If the user does not have a Basic Pokémon in their hand the system shall "mulligan" until they do.
-12. Upon each mulligan, the AI shall draw a card.
-13. The user shall put one of their Basic Pokémon face down as their Active Pokémon.
-14. The user shall put up to 5 more Basic Pokémon face down on their Bench.
-15. Upon a new turn, the system shall draw a card from the deck of the current player.
-16. Upon a new turn, the system shall place the drawn card in the hand of the current player.
-17. The user shall put (up to 5 total) Basic Pokémon cards from their hand onto their Bench.
-18. The user shall Evolve their Pokémon as many times as they choose.
-19. The user shall attach an Energy card from their hand to one of their Pokémon once per turn.
-20. The user shall play Trainer cards (as many as they want, but only one Supporter card and one Stadium card per turn).
-21. The user shall Retreat their Active Pokémon once per turn.
-22. The user shall use as many Abilities as they choose.
-23. The user shall attack the opponent's Active Pokémon.
-24. After a player attacks, the system shall end their turn and start their opponent's turn.
-25. The system shall execute any "special conditions" after a turn is over.
-26. The user shall pick a Victory Card when the opposing Active Pokémon dies.
+#### 🦇 Creature State Specs
+Disclaimer: Due to time constrain, it is more likely that this version only includes 4-group of creatures only with different behaviors or strength: **Spider**, **BomberPlant**, **Skeleton**, **WardenBear**. The other probably don't include at this point of this version.
 
-### 🤖 State Diagram
+#### Spider & Pinkbat (basic enemies)
+- IdleState
+- PatrolState
+- ChasingState
+- DyingState
 
-> [!note]
-> Remember that you'll need diagrams for not only game states but entity states as well.
+#### Phantom (Mid-tier enemy) (Postponed-Later version)
+- IdleState
+- PatrolState
+- ChasingState (faster movement)
+- AttackingState
+- HurtState
+- DyingState
 
-![State Diagram](./assets/images/StateDiagram.png)
+#### BomberPlant (Special behavior - stationary) (Probably later version)
+- AlertState (player nearby, priming to explode)
+- ExplodingState (attack animation + AOE damage)
+- DyingState (post-explosion).
 
-### 🗺️ Class Diagram
+#### Skeleton & WardenBear
+- IdleState
+- ChasingState
+- AttackingState
+- HurtState
+- DyingState
 
-![Class Diagram](./assets/images/ClassDiagram.png)
+## 🧵 Wireframes
 
-### 🧵 Wireframes
+### Title Screen
 
-> [!note]
-> Your wireframes don't have to be super polished. They can even be black/white and hand drawn. I'm just looking for a rough idea about what you're visualizing.
+![Title Screen](./readme_images/title.png)
 
-![Main Menu](./assets/images/Main-Menu.png)
+### Play State - Summer Realm
 
--   _Let's Play_ will navigate to the main game.
--   _Upload Cards_ will navigation to the forms for uploading and parsing the data files for the game.
--   _Change Log_ will navigate the user to a page with a list of features/changes that have been implemented throughout the development of the game.
+![Summer Realm](./readme_images/summer.png)
 
-![Game Board](./assets/images/Game-Board.png)
+### Play State - Winter Realm
 
-We want to keep the GUI as simple and clear as possible by having cards with relevant images to act as a way for the user to intuitively navigate the game. We want to implement a layout that would look like as if one were playing a match of the Pokémon Trading Card Game with physical cards in real life. Clicking on any of the cards will reveal that card's details to the player.
+![Winter Realm](./readme_images/winter.png)
 
-### 🎨 Assets
+### Victory State
 
-We used [app.diagrams.net](https://app.diagrams.net/) to create the wireframes. Wireframes are the equivalent to the skeleton of a web app since they are used to describe the functionality of the product and the users experience.
+![Victory](./readme_images/victory.png)
 
-We plan on following trends already found in other trading card video games, such as Pokémon Trading Card Game Online, Hearthstone, Magic the Gathering Arena, and Gwent.
+### Game Over State
 
-The GUI will be kept simple and playful, as to make sure the game is easy to understand what each component does and is, as well as light hearted to keep to the Pokémon theme.
+![Game Over](./readme_images/gameover.png)
 
-#### 🖼️ Images
+## 🎨 Assets
 
--   Most images will be used from the well known community driven wikipedia site, [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Main_Page).
--   Especially their [Trading Card Game section](<https://bulbapedia.bulbagarden.net/wiki/Full_Art_card_(TCG)>).
+### Sprites
+Most of sprites included Purchase and Free Version are used from these link listed below:
+- Srites: https://electriclemon.itch.io/citizens-guards-warriors 
+- Item: Crystal item: https://o-lobster.itch.io/adventure-pack 
+- Slime, Skeleton: https://game-endeavor.itch.io/mystic-woods 
+- Bigboss: https://elthen.itch.io/2d-pixel-art-beast-monster-sprites/download/6jj8M_JTtPF6RLjL_YEVA0OL4T0s_vE8l8kHxC5v 
+- Tile set: https://anokolisa.itch.io/free-pixel-art-asset-pack-topdown-tileset-rpg-16x16-sprites 
 
-#### ✏️ Fonts
+### 🖼️ Images
 
-For fonts, a simple sans-serif like Roboto will look quite nice. It's a font that is legible, light on storage size, and fun to keep with the theme we're going for. We also used a more cartoonish Pokemon font for the title screen.
+All wireframe images are stored in the `readme_images/` folder and are used for UI layout planning.
+Additional in-game backgrounds and sprites will be stored under `assets/images/` during production.
 
--   [Pokemon](https://www.dafont.com/pokemon.font)
--   [Roboto](https://fonts.google.com/specimen/Roboto)
+### ✏️ Fonts
 
-#### 🔊 Sounds
+The game uses the default in-engine font for UI, menus, and game text.
+Style for title screen, Pirata One font from google will be used
 
-All sounds were taken from [freesound.org](https://freesound.org) for the actions pertaining to cards.
+[MystiaJungle](ttps://example.com/the/full/url)
 
--   [Shuffle cards](https://freesound.org/people/VKProduktion/sounds/217502/)
--   [Flip card](https://freesound.org/people/Splashdust/sounds/84322/)
+![FontSample](assets/fonts/font-sample.png)
 
-### 📚 References
+### 🔊 Sounds
 
--   [Pokemon Rulebook](http://assets.pokemon.com/assets/cms2/pdf/trading-card-game/rulebook/xy8-rulebook-en.pdf)
+Our game uses a combination of music tracks and sound effects to support
+immersion, feedback, and clarity in both exploration and combat. All
+sounds are organized into two folders: `music/` and `effects/`.
+
+#### 🎵 Music
+
+Background music for game states and environments:
+
+- **title.wav** — Title Screen music  
+  https://opengameart.org/content/adventure-intro-title-cinematic-epic
+
+- **summer.wav** — Summer Realm jungle adventure theme  
+  https://opengameart.org/content/jungle
+
+- **winter.wav** — Winter Realm mystical ice theme  
+  https://opengameart.org/content/boss-battle-music
+
+- **final.wav** — Final Boss battle (epic)  
+  https://opengameart.org/content/adventure-intro-title-cinematic-epic
+
+- **victory.wav** — Short triumphant victory fanfare  
+  https://opengameart.org/content/victory-fanfare-short
+
+- **gameover.ogg** — Game Over ambient/failure sound  
+  https://opengameart.org/content/gameover-or-underwater
+
+
+#### 🔊 Effects
+
+Short SFX used for actions, combat, items, and feedback:
+
+- **boss-dead.wav** — Boss defeat impact  
+  https://opengameart.org/content/male-dead-voice
+
+- **door-enter.wav** — Entering a portal/door  
+  (from Pokémon assignment)
+
+- **door-exit.wav** — Exiting a portal/door  
+  (from Pokémon assignment)
+
+- **enemy-dead.wav** — Enemy defeated sound  
+  https://opengameart.org/content/male-dead-voice
+
+- **fire.wav** — Fire attack / magic skill  
+  https://opengameart.org/content/magic-sfx-sample
+
+- **frozen.wav** — Ice/freeze effect  
+  https://opengameart.org/content/ice-spells
+
+- **heal.mp3** — Player healing  
+  https://opengameart.org/content/3-heal-spells
+
+- **hits.wav** — Physical hit impact  
+  https://opengameart.org/content/punches-hits-swords-and-squishes
+
+- **hurt.wav** — Hurt sound  
+  https://opengameart.org/content/punches-hits-swords-and-squishes
+
+- **key-pickup.wav** — Key pickup (magical chime)  
+  https://opengameart.org/content/key-pickup-2
+
+- **sword.wav** — Player sword attack (slash)  
+  https://opengameart.org/content/battle-sound-effects
+
+
+## 📚 References
+
+This project is developed using ideas, logic structures, and engine components adapted from the teaching materials provided in class Game Programming by instructor [VikramSingh](https://github.com/VikramSinghMTL)
+
+### General Rereference
+
+General Architecture:
+- State Machine, Factory Pattern, OOP Structures, and Game Loop Architecture. Provided in course framework by [Instructor Name], [Institution Name].
+
+Narrative Inspiration:
+
+- Part of thematic concept of this game is inspired by: The Jumanji “trapped in a game world” storyline. Region-based progression
+Creature difficulty escalation, collecting keys to escape the world.
+
+## Development Team
+- [Cuong Ngo](https://github.com/cuongngodev)
+- [Linyue](https://github.com/Linyue-dev) 
+
+
+
+
