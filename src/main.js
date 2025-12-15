@@ -1,13 +1,12 @@
 /**
- * Game Name
+ * Space Raider XD
  *
- * Authors
+ * Greg, Vlad
  *
  * Brief description
  *
  * Asset sources
  */
-
 import GameStateName from './enums/GameStateName.js';
 import Game from '../lib/Game.js';
 import {
@@ -21,10 +20,13 @@ import {
 	sounds,
 	stateMachine,
 } from './globals.js';
-import PlayState from './states/PlayState.js';
-import GameOverState from './states/GameOverState.js';
-import VictoryState from './states/VictoryState.js';
-import TitleScreenState from './states/TitleScreenState.js';
+
+import MainMenuState from './states/MenuState.js';
+import PlayState from './states/game/PlayState.js';
+import GameOverState from './states/game/GameOverState.js';
+import VictoryState from './states/game/VictoryState.js';
+import TitleScreenState from './states/game/TitleScreenState.js';
+import SoundName from './enums/SoundName.js';
 
 // Set the dimensions of the play area.
 canvas.width = CANVAS_WIDTH;
@@ -47,12 +49,13 @@ fonts.load(fontDefinitions);
 sounds.load(soundDefinitions);
 
 // Add all the states to the state machine.
+stateMachine.add(GameStateName.MainMenu, new MainMenuState());
 stateMachine.add(GameStateName.TitleScreen, new TitleScreenState());
 stateMachine.add(GameStateName.GameOver, new GameOverState());
 stateMachine.add(GameStateName.Victory, new VictoryState());
 stateMachine.add(GameStateName.Play, new PlayState());
 
-stateMachine.change(GameStateName.Play);
+stateMachine.change(GameStateName.TitleScreen);
 
 const game = new Game(
 	stateMachine,
@@ -63,6 +66,8 @@ const game = new Game(
 );
 
 game.start();
+
+sounds.play(SoundName.BackgroundMusic);
 
 // Focus the canvas so that the player doesn't have to click on it.
 canvas.focus();
