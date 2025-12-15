@@ -1,7 +1,7 @@
 # Final Project
 
--   [ ] Read the [project requirements](https://vikramsinghmtl.github.io/420-5P6-Game-Programming/project/requirements).
--   [ ] Replace the sample proposal below with the one for your game idea.
+-   [X] Read the [project requirements](https://vikramsinghmtl.github.io/420-5P6-Game-Programming/project/requirements).
+-   [X] Replace the sample proposal below with the one for your game idea.
 -   [ ] Get the proposal greenlit by Vik.
 -   [ ] Place any assets in `assets/` and remember to update `src/config.json`.
 -   [ ] Decide on a height and width inside `src/globals.js`. The height and width will most likely be determined based on the size of the assets you find.
@@ -10,108 +10,152 @@
 
 ---
 
-# Sample Proposal - Pokémon the Trading Card Game
-
-> [!note]
-> This was taken from a project I did in university so the scope is **much** larger than what I'm expecting from you in terms of number of features!
+# Platform Shooters
 
 ## ✒️ Description
 
-In this turn-based battle card game, players assume the role of a Pokémon trainer and use their Pokémon to battle their opponent's Pokémon. Players play Pokémon to the field and attack their opponent's Pokémon. A Pokémon that has sustained enough damage is Knocked Out, and the player who knocked it out draws a Prize card. There are usually six Prize cards, and the primary win condition is to draw all of them. Other ways to win are by knocking out all the Pokémon the opponent has on the field so that the opponent has none left, or if at the beginning of their opponent's turn there are no cards left to draw in the opponent's deck.
+In this 2d platform game, 2 players are positioned on a rooftop with the purpose of knocking the other player off of the platform. Players have access to a random weapon every game (both players get the same random weapon). Similarly, random obstacles are generated every round in order to spice the interactions up, whether it is a beach ball (very bounce) or a brick wall (intercepts projectiles). The game is over when a player is knocked out of a rooftop 5 times. 
 
 ## 🕹️ Gameplay
 
-Players begin by having one player select heads or tails, and the other flips a coin; the winner of the coin flip will decide who goes first or second. The player going first cannot attack their first turn, unless the card says otherwise. (Dice may be used in place of coins, with even numbers representing heads and odd numbers representing tails). Players then shuffle their decks and draw seven cards, then play one Basic Pokémon onto the field. This Pokémon is known as the Active Pokémon and is usually the one that attacks and receives damage. If a player does not have any Basic Pokémon, they must shuffle and draw a new hand, and the opponent may draw one additional card. Once both players have at least one Basic Pokémon, they can play up to five more Basic Pokémon onto their "Bench" (representing the maximum-carry limit of six from the video games). Players then take the top six cards of their deck and place them to the side as Prize Cards. Play then begins with the player who won the coin flip.
+Each round start with each player positioned on an extremity of the roof. Players can not walk, instead they are constantly rocking back and forth and need to time their jump in order to go in the direction they want. The weapon mechanic is also unconventional, in order to aim, players need to raise their arm and let go of the trigger when they think the weapon is oriented at the proper angle in order to hit the other player. All weapons are ranged and have different aspects.
 
-Play alternates between players who may take several actions during their turn, including playing new Basic Pokémon, evolving their Pokémon, playing Trainer cards and Energy cards, and using Pokémon Abilities. A player may also retreat their Active Pokémon, switching the Active Pokémon with one on the Bench. At the end of their turn, a player may use one of their Active Pokémon's attacks, provided the prerequisite amount and types of Energy are attached to that Pokémon. Effects from that attack are then activated and damage may be placed on the Defending Pokémon; some attacks simply have effects but do not do damage. Damage may be modified depending on whether the defender has a weakness or a resistance to the attacker's Pokémon type. If the final damage exceeds the defending Pokémon's HP, it is Knocked Out, and the active player takes a prize card and ends their turn.
+* Bazooka: The projectile coming out of the weapon  has a travel time and is heavier, allowing for more knocking out potential on hit. (If spare time at the end, projectile could have a shockwave that ejects the enemy if they are close enough to where it exploded)
 
-This implementation of _Pokémon the Trading Card Game_ is a single player experience with an AI. The game is played primarily with the mouse to interact with the cards and general GUI. The players can optionally hit `M` on their keyboard to mute all game sounds.
+* Handgun: project has no travel time, instant hit but lower weight with less knocking out potential.
 
-## 📃 Requirements
+* Lazer: Shoots a lazer beem for a second, relatively high knocking out potential.
 
-> [!note]
-> This was a web project so that's why you'll see requirements about logging in and uploading data which for you is irrelevant. Focus more on the requirements describing actions taken for gameplay.
+* Axe throwing: Very short range, but projectile loses speed very quickly, players need to get close to each others for max effect.
 
-1. The user shall register to be able to login.
-2. The user shall login to be able to play a game.
-3. The user shall upload a valid deck file.
-4. The user shall upload a valid cards file.
-5. The user shall upload a valid abilities file.
-6. The user shall select which deck they will use in the game.
-7. The user shall select which deck the AI will use in the game.
-8. The system shall "flip a coin" to decide which player goes first.
-9. The system shall shuffle the user's deck.
-10. The system shall draw the top 7 cards from the user's deck.
-11. If the user does not have a Basic Pokémon in their hand the system shall "mulligan" until they do.
-12. Upon each mulligan, the AI shall draw a card.
-13. The user shall put one of their Basic Pokémon face down as their Active Pokémon.
-14. The user shall put up to 5 more Basic Pokémon face down on their Bench.
-15. Upon a new turn, the system shall draw a card from the deck of the current player.
-16. Upon a new turn, the system shall place the drawn card in the hand of the current player.
-17. The user shall put (up to 5 total) Basic Pokémon cards from their hand onto their Bench.
-18. The user shall Evolve their Pokémon as many times as they choose.
-19. The user shall attach an Energy card from their hand to one of their Pokémon once per turn.
-20. The user shall play Trainer cards (as many as they want, but only one Supporter card and one Stadium card per turn).
-21. The user shall Retreat their Active Pokémon once per turn.
-22. The user shall use as many Abilities as they choose.
-23. The user shall attack the opponent's Active Pokémon.
-24. After a player attacks, the system shall end their turn and start their opponent's turn.
-25. The system shall execute any "special conditions" after a turn is over.
-26. The user shall pick a Victory Card when the opposing Active Pokémon dies.
+If players get close enough to each others, they could use their own body to push the other player off of the roof.
 
-### 🤖 State Diagram
 
-> [!note]
-> Remember that you'll need diagrams for not only game states but entity states as well.
+# 📃 Requirements – Platform Shooters
 
-![State Diagram](./assets/images/StateDiagram.png)
+1. The system shall load all assets before starting the game.  
+2. The system shall allow the player to start a new match from the main menu.  
+3. The system shall randomly select a weapon for the match.  
+4. The system shall assign the same random weapon to both players.  
+5. The system shall randomly generate 0–2 obstacles at the start of each round.  
+6. The system shall place Player 1 and Player 2 on opposite sides of the rooftop at the start of each round.  
+7. Players shall not be able to walk; they shall rock forward and backward automatically.  
+8. Players shall move horizontally by jumping while rocking.  
+9. The player shall be able to enter an aiming state by holding the shoot button.  
+10. While aiming, the system shall raise the player’s arm over time.  
+11. The projectile shall fire when the shoot button is released.  
+12. Each weapon shall use its own behavior:  
+    - Bazooka: slow, heavy projectile with high knockback  
+    - Handgun: instant hit scan with low knockback  
+    - AK47: fires 3 bullets in a spread  
+    - Axe: short-range projectile that slows quickly  
+13. The system shall apply knockback when a projectile hits a player.  
+14. Knockback strength shall depend on the weapon used.  
+15. The system shall detect collisions between projectiles and players, obstacles, and boundaries.  
+16. The system shall destroy projectiles upon collision.  
+17. The system shall spawn random obstacles such as beach balls or brick walls.  
+18. Obstacles shall have physics behaviors (bounce, block bullets, etc.).  
+19. The system shall regenerate new obstacles each round.  
+20. A player shall lose a round when they fall off the rooftop.  
+21. The opponent’s score shall increase by 1 when this occurs.  
+22. The system shall reset players, weapons, and obstacles at the start of a new round.  
+23. The match shall end when one player reaches 5 knockouts.  
+24. The system shall display a winner screen when the match ends.  
+25. The system shall restart the match when the player chooses “Play Again.”  
+26. The system shall return to the main menu when “Exit” is selected.  
+
+
+
+### State Diagram
+
+![State Diagram](./assets/images/diagrams/StateDiagram_ours.png)
+
+### Player State Diagram
+
+![Player State Diagram](./assets/images/diagrams/PlayerStateDiagram.png)
 
 ### 🗺️ Class Diagram
 
-![Class Diagram](./assets/images/ClassDiagram.png)
+![Class Diagram](./assets/images/diagrams/ClassDiagram_ours.png)
 
 ### 🧵 Wireframes
+THe following is a pretty rough decison. The main text is there but the color scheme and fonts are not. We will have some tweening in the navigations between most screens.
 
-> [!note]
-> Your wireframes don't have to be super polished. They can even be black/white and hand drawn. I'm just looking for a rough idea about what you're visualizing.
+![Title Screen](./assets/images/wireframe/TitleScreen.png)
 
-![Main Menu](./assets/images/Main-Menu.png)
+-   _Start Game_ will navigate to the select number of players screen.
 
--   _Let's Play_ will navigate to the main game.
--   _Upload Cards_ will navigation to the forms for uploading and parsing the data files for the game.
--   _Change Log_ will navigate the user to a page with a list of features/changes that have been implemented throughout the development of the game.
+![Number of Players Screen](./assets/images/wireframe/NbPlayersScreen.png)
 
-![Game Board](./assets/images/Game-Board.png)
+-   _1 Player_ will navigate to the Setup Screen with 1 player selected
+-   _2 Players_ will navigate to the Setup Screen with 2 players selected
 
-We want to keep the GUI as simple and clear as possible by having cards with relevant images to act as a way for the user to intuitively navigate the game. We want to implement a layout that would look like as if one were playing a match of the Pokémon Trading Card Game with physical cards in real life. Clicking on any of the cards will reveal that card's details to the player.
+![Setup Screen](./assets/images/wireframe/SetupScreen.png)
+
+-   _jump w_ will navigate to the Play Screen. The player must click on the jump button to go to the play screen. If the player chose 2 Players then we will see both Jump and Shoot for both players and both players must press the Jump button.
+
+![Play Screen](./assets/images/wireframe/PlayScreen.png)
+
+-   The main gameplay in here, players will have their weapons down initially and will be leaning back and forth. They can jump or shoot. We see the score up there.
+- _Pause_ (at top right in later screens) will navigate to the Pause State. No tweening in this navigation. 
+
+![Pause Screen](./assets/images/wireframe/PauseScreen.png)
+
+-   _Resume_ will navigate back to the Play Screen keeping the current location of players and score. No tween in this navigation.
+- _Exit_ will navigate to the TitleScreen.
+
+![Round Over Screen](./assets/images/wireframe/RoundOverScreen.png)
+
+- When a player falls off he will be stopped at the edge of the screen. The text will be animated into the view and the score will be updated. The text will be on a panel, not just plain text.
+
+![Game Over Screen](./assets/images/wireframe/GameOverScreen.png)
+
+- When a player reachers 5 points the game ends and we see which player won. Pretty Straightforward. There will be a button to exit and a button to restart game similar to the Pause Screen which will navigate you back to the Setup Screen.
 
 ### 🎨 Assets
 
-We used [app.diagrams.net](https://app.diagrams.net/) to create the wireframes. Wireframes are the equivalent to the skeleton of a web app since they are used to describe the functionality of the product and the users experience.
+We used [excalidraw](https://excalidraw.com) to create the wireframes.
 
-We plan on following trends already found in other trading card video games, such as Pokémon Trading Card Game Online, Hearthstone, Magic the Gathering Arena, and Gwent.
-
-The GUI will be kept simple and playful, as to make sure the game is easy to understand what each component does and is, as well as light hearted to keep to the Pokémon theme.
+We plan on following trends already found in other similar friv games. The GUI will be kept simple and playful, as to make sure the game is easy to understand and play.
 
 #### 🖼️ Images
 
--   Most images will be used from the well known community driven wikipedia site, [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Main_Page).
--   Especially their [Trading Card Game section](<https://bulbapedia.bulbagarden.net/wiki/Full_Art_card_(TCG)>).
+Most images will be used from the following tilesets:
+
+- [Characters](https://craftpix.net/freebies/free-guns-pack-2-for-main-characters-pixel-art/)
+- [Map](https://craftpix.net/freebies/free-industrial-zone-tileset-pixel-art/)
+- [PowerUps](https://craftpix.net/product/implants-for-cyberpunk-32x32-pixel-icons/?num=1&count=59&sq=power%20up&pos=0)
+- [JumpBoost](https://minecraft.wiki/w/Jump_Boost)
+- [WeightBoost](https://www.reddit.com/r/PixelArt/comments/11osd9x/32x32_sweet_food_pack/)
+- [Shrinker](https://www.reddit.com/r/PixelArt/comments/vqwqdd/small_potion/#lightbox)
 
 #### ✏️ Fonts
 
-For fonts, a simple sans-serif like Roboto will look quite nice. It's a font that is legible, light on storage size, and fun to keep with the theme we're going for. We also used a more cartoonish Pokemon font for the title screen.
+fonts gonna come from the tileset downloaded
 
--   [Pokemon](https://www.dafont.com/pokemon.font)
+For fonts, a simple sans-serif like Roboto will look quite nice. It's a font that is legible, light on storage size, and fun to keep with the theme we're going for. We also used a more futuristic font for the title screen, so we will be using the font that is provided in the tileset.
+
+-   [Titles Font](https://www.dafont.com/futuremillennium.font)
 -   [Roboto](https://fonts.google.com/specimen/Roboto)
 
 #### 🔊 Sounds
 
-All sounds were taken from [freesound.org](https://freesound.org) for the actions pertaining to cards.
+All sounds were taken from [101soundboards.com](https://www.101soundboards.com/sounds/) for the actions and effects.
 
--   [Shuffle cards](https://freesound.org/people/VKProduktion/sounds/217502/)
--   [Flip card](https://freesound.org/people/Splashdust/sounds/84322/)
+-   [Bazooka Sound effect](https://www.101soundboards.com/sounds/1531023-bazooka)
 
-### 📚 References
+### 📚 Physics Engine
 
--   [Pokemon Rulebook](http://assets.pokemon.com/assets/cms2/pdf/trading-card-game/rulebook/xy8-rulebook-en.pdf)
+We wish to use **matter.js** as our phyics engine for this project similarly to angry birds. As shown in the class diagram, most things are Rectangles or Circles
+
+### Juice
+
+We will have particles (explosions) coming out when you release the shoot button as well as tweens between title screens. Please let us know if we also need power ups.
+
+### Power Ups
+
+PowerUps will spawn randmoly during the rounds, the first one maybe a couple seconds into the round. They are circular, each with their own little icon and you collect them by jumping into them. Once you collect them, their effect will last about 10 seconds. An animation will show when the power up is running out. Each power up, will have a slightly different animation to show that it has been collected.
+
+Jump Boost Power Up: increases the player's jump height
+Weight Boost Power Up: increases the player's density making it harder for the opponent to know them off.
+Shrinker Power Up: decreases the player's dimensions, making him harder to hit.
