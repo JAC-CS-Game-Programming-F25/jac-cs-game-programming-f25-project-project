@@ -1,7 +1,297 @@
-import State from "../../lib/State.js";
+import State from '../../lib/State.js';
+import TiledMap from '../objects/TiledMap.js';
+import CharacterFactory from '../services/CharacterFactory.js';
+import ObstacleFactory from '../services/ObstacleFactory.js';
+import LaserGun from '../objects/LaserGun.js';
+import AK47 from '../objects/AK47.js';
+import SoundName from '../enums/SoundName.js';
+import Input from '../../lib/Input.js';
+import { context, CANVAS_WIDTH, CANVAS_HEIGHT, matter, engine, world, sounds, input, images, stateMachine} from '../globals.js';
+import ImageName from '../enums/ImageName.js';
+import AK from '../objects/AK47.js';
+import GunFactory from '../services/GunFactory.js';
+import renderScore from '../ui/ScoreRenderer.js';
+import GameStateName from '../enums/GameStateName.js';
+
+
+const { Engine, Events } = matter;
 
 export default class PlayState extends State {
-	constructor() {
-		super();
-	}
+    constructor() {
+        super();
+        this.map = null;
+        this.player1 = null;
+        this.player2 = null;
+        this.obstacles = [];
+        this.bullets = []; 
+        this.player1Score = 0;
+        this.player2Score = 0;
+        this.winner = null;
+        this.scoredthisRound = false;
+    }
+
+    async enter() {
+        sounds.stop(SoundName.FunkyMusic);
+        engine.world.gravity.x = 0;
+        engine.world.gravity.y = 1;
+        engine.world.gravity.scale = 0.001;
+
+        // Play background music
+        sounds.play(SoundName.EpicBackgroundMusic);
+        
+        // Load the map
+        const mapData = await fetch('./assets/maps/map.json')
+            .then(response => response.json());
+        
+        this.map = new TiledMap(mapData);
+        await this.map.preloadTiles();
+        
+        this.player1 = CharacterFactory.createCharacter(150, 130, false);
+        this.player2 = CharacterFactory.createCharacter(CANVAS_WIDTH - 150, 125, true);
+
+        //generate a gun that will be used for both players
+
+        const [gun1, gun2] = GunFactory.createGunForBothPlayers(this.player1, this.player2);
+        this.player1.setGun(gun1);
+        this.player2.setGun(gun2);
+        console.log('Game ready! Player 1: W to jump, SPACE to aim/shoot | Player 2: UP ARROW to jump, SHIFT to aim/shoot');
+        
+        // Set up collision detection for bullets hitting characters
+        this.setupCollisionDetection();
+    }
+    
+    setupCollisionDetection() {
+        // Listen for collision events
+        Events.on(engine, 'collisionStart', (event) => {
+            const pairs = event.pairs;
+            
+            for (let i = 0; i < pairs.length; i++) {
+                const bodyA = pairs[i].bodyA;
+                const bodyB = pairs[i].bodyB;
+                
+                // Check if a bullet collided with a character
+                if (bodyA.label === 'bullet' && bodyB.label === 'character') {
+                    // Find the bullet in our bullets array
+                    const bullet = this.bullets.find(b => b.body === bodyA);
+                    if (bullet) {
+                        // Get the character that was hit
+                        const hitCharacter = bodyB.entity || (bodyB === this.player1?.body ? this.player1 : this.player2);
+                        
+                        // Don't hit the shooter
+                        if (bullet.shooter && bullet.shooter === hitCharacter) {
+                            return; // Ignore collision with shooter
+                        }
+                        
+                        // Apply knockback to the character
+                        this.applyKnockback(hitCharacter, bullet);
+                        
+                        bullet.shouldCleanUp = true;
+                        console.log('Bullet hit character');
+                    }
+                } else if (bodyA.label === 'character' && bodyB.label === 'bullet') {
+                    // Find the bullet in our bullets array
+                    const bullet = this.bullets.find(b => b.body === bodyB);
+                    if (bullet) {
+                        // Get the character that was hit
+                        const hitCharacter = bodyA.entity || (bodyA === this.player1?.body ? this.player1 : this.player2);
+                        
+                        // Don't hit the shooter
+                        if (bullet.shooter && bullet.shooter === hitCharacter) {
+                            return; // Ignore collision with shooter
+                        }
+                        
+                        // Apply knockback to the character
+                        this.applyKnockback(hitCharacter, bullet);
+                        
+                        bullet.shouldCleanUp = true;
+                        console.log('Bullet hit character');
+                    }
+                }
+            }
+        });
+    }
+    
+    applyKnockback(character, bullet) {
+        if (!character || !character.isAlive) return;
+
+        const { Body } = matter;
+
+        const vx = bullet.body.velocity.x;
+        const vy = bullet.body.velocity.y;
+
+        const speed = Math.hypot(vx, vy);
+        if (speed < 0.001) return;
+
+        const bulletMass = bullet.body.mass;
+        const characterMass = character.body.mass;
+
+        // Momentum transfer
+        const impulseScale = 0.05;
+
+        const impulseX = (vx * bulletMass / characterMass) * impulseScale;
+        const impulseY = (vy * bulletMass / characterMass) * impulseScale;
+
+        const current = character.body.velocity;
+
+        Body.setVelocity(character.body, {
+            x: current.x + impulseX,
+            y: current.y + impulseY * 0.3 // damp vertical
+        });
+    }
+
+
+
+
+   update(dt) {
+        Engine.update(engine);
+
+        if (Math.random() < 0.0001) {
+            this.generateObstacle();
+        }
+
+        for (const obstacle of this.obstacles) obstacle.update(dt);
+        for (const bullet of this.bullets) {
+            bullet.update(dt)
+        }
+
+        this.bullets = this.bullets.filter(b => !b.shouldCleanUp);
+
+        // PLAYER 1 CONTROLS
+        if (this.player1) {
+            this.player1.update(dt);
+
+            if (input.isKeyPressed(Input.KEYS.W)) this.player1.jump();
+
+            if (input.isKeyHeld(Input.KEYS.SPACE)) {
+                if (!this.player1.armRaised) this.player1.raiseArm();
+            } else {
+                if (this.player1.armRaised) {
+                    this.player1.lowerArm();
+                    const shots = this.player1.shoot();
+                    sounds.play(SoundName.LaserShot);
+                    if (shots) this.bullets.push(...(Array.isArray(shots) ? shots : [shots]));
+                }
+            }
+        }
+
+        // PLAYER 2 CONTROLS
+        if (this.player2) {
+            this.player2.update(dt);
+
+            if (input.isKeyPressed(Input.KEYS.ARROW_UP)) this.player2.jump();
+
+            if (input.isKeyHeld(Input.KEYS.O)) {
+                if (!this.player2.armRaised) this.player2.raiseArm();
+            } else {
+                if (this.player2.armRaised) {
+                    this.player2.lowerArm();
+                    const shots = this.player2.shoot();
+                    sounds.play(SoundName.LaserShot);
+                    if (shots) this.bullets.push(...(Array.isArray(shots) ? shots : [shots]));
+                }
+            }
+        }
+
+        // ---- ROUND OVER CHECK ----
+        if (
+            !this.scoredthisRound &&
+            (
+                (this.player1 && this.player1.isDead()) ||
+                (this.player2 && this.player2.isDead())
+            )
+        ) {
+            console.log("Round scored.");
+            this.updateScore();
+            this.scoredthisRound = true;
+            this.checkGameOver();
+
+            setTimeout(() => this.resetRound(), 1500);
+        }
+    }
+   render() {
+        context.fillStyle = '#87CEEB';
+        context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+        if (this.map) {
+            this.map.render();
+
+            // DEBUG: draw platform hitboxes
+            context.strokeStyle = "rgba(255,0,0,0.5)";
+            context.lineWidth = 1;
+
+            for (const b of this.map.collisionBodies) {
+                context.strokeRect(
+                    b.position.x - this.map.tileWidth / 2,
+                    b.position.y - this.map.tileHeight / 2,
+                    this.map.tileWidth,
+                    this.map.tileHeight
+                );
+            }
+        }
+
+        if (this.player1) this.player1.render();
+        if (this.player2) this.player2.render();
+        
+        // Render obstacles
+        for (const obstacle of this.obstacles) {
+            obstacle.render();
+        }
+
+        // Render bullets
+        for (const bullet of this.bullets) {
+            bullet.render();
+        }
+    }
+
+    generateObstacle(){
+    console.log("generateObstacle called");
+    const x = Math.random() * CANVAS_WIDTH;
+    const y = -80;
+
+    const obstacle = ObstacleFactory.createRandom(x, y);
+    
+    this.obstacles.push(obstacle);
+    matter.World.add(world, obstacle.body);
+}
+
+    checkGameOver() {
+    if (this.player1Score >= 3 || this.player2Score >= 3) {
+        const winner =
+            this.player1Score > this.player2Score ? 'blue' : 'red';
+
+        stateMachine.change(GameStateName.Victory, {
+            winner,
+            blueScore: this.player1Score,
+            redScore: this.player2Score
+        });
+    }
+}
+
+
+   updateScore() {
+        if (this.player1.isDead()){
+            this.player2Score++;
+            console.log("Player 1 score = " + this.player1Score + " | Player 2 score = " + this.player2Score);
+        } 
+        else if (this.player2.isDead()){
+            this.player1Score++;
+        } 
+    }
+    resetRound() {
+        console.log("Resetting round...");
+
+        this.bullets = [];
+
+        this.player1.respawn(150, 130);
+        this.player2.respawn(CANVAS_WIDTH - 150, 130);
+
+        matter.Body.setVelocity(this.player1.body, { x: 0, y: 0 });
+        matter.Body.setVelocity(this.player2.body, { x: 0, y: 0 });
+
+        this.scoredthisRound = false;
+    }
+
+
+
+
 }
