@@ -17,100 +17,191 @@
 
 ## ✒️ Description
 
-In this turn-based battle card game, players assume the role of a Pokémon trainer and use their Pokémon to battle their opponent's Pokémon. Players play Pokémon to the field and attack their opponent's Pokémon. A Pokémon that has sustained enough damage is Knocked Out, and the player who knocked it out draws a Prize card. There are usually six Prize cards, and the primary win condition is to draw all of them. Other ways to win are by knocking out all the Pokémon the opponent has on the field so that the opponent has none left, or if at the beginning of their opponent's turn there are no cards left to draw in the opponent's deck.
+In this single-player survival action game, players control a masterful samurai warrior defending against endless waves of enemies. Armed with ancient blade techniques and mystical abilities, the samurai must survive increasingly difficult rounds of spawning monsters. The warrior can unleash devastating elemental attacks like blazing fire waves and whirling tornadoes, while using swift dashes to reposition and avoid overwhelming odds. Strategic use of blocking, dodging, and well-timed healing creates a dynamic combat experience where both offense and defense are crucial for survival.
 
 ## 🕹️ Gameplay
 
-Players begin by having one player select heads or tails, and the other flips a coin; the winner of the coin flip will decide who goes first or second. The player going first cannot attack their first turn, unless the card says otherwise. (Dice may be used in place of coins, with even numbers representing heads and odd numbers representing tails). Players then shuffle their decks and draw seven cards, then play one Basic Pokémon onto the field. This Pokémon is known as the Active Pokémon and is usually the one that attacks and receives damage. If a player does not have any Basic Pokémon, they must shuffle and draw a new hand, and the opponent may draw one additional card. Once both players have at least one Basic Pokémon, they can play up to five more Basic Pokémon onto their "Bench" (representing the maximum-carry limit of six from the video games). Players then take the top six cards of their deck and place them to the side as Prize Cards. Play then begins with the player who won the coin flip.
+(might change some of the mechanics)
+Core Combat System:
+Basic Attack: Left-click for sword strikes with potential combo chains
+Movement: WASD keys for directional movement around the battlefield
+Dash: Right-click or Shift key for quick directional dashes (short cooldown)
+Block: Hold E to raise guard, reducing incoming damage (limited stamina/duration)
+Dodge Roll: Spacebar for evasive roll with brief invincibility frames (cooldown required)
 
-Play alternates between players who may take several actions during their turn, including playing new Basic Pokémon, evolving their Pokémon, playing Trainer cards and Energy cards, and using Pokémon Abilities. A player may also retreat their Active Pokémon, switching the Active Pokémon with one on the Bench. At the end of their turn, a player may use one of their Active Pokémon's attacks, provided the prerequisite amount and types of Energy are attached to that Pokémon. Effects from that attack are then activated and damage may be placed on the Defending Pokémon; some attacks simply have effects but do not do damage. Damage may be modified depending on whether the defender has a weakness or a resistance to the attacker's Pokémon type. If the final damage exceeds the defending Pokémon's HP, it is Knocked Out, and the active player takes a prize card and ends their turn.
+Special Abilities (Number Keys 1-4):
+Fire Wave: Shoots a blazing wave of fire in target direction, burning enemies in its path
+Whirlwind Tornado: Creates a spinning tornado that travels forward, dealing continuous damage
+[Additional abilities to be designed]: Could include healing aura, lightning strikes, etc.
 
-This implementation of _Pokémon the Trading Card Game_ is a single player experience with an AI. The game is played primarily with the mouse to interact with the cards and general GUI. The players can optionally hit `M` on their keyboard to mute all game sounds.
+Healing Mechanics:
+Heal when completing a wave without taking damage (perfect round bonus)
+Small health recovery after defeating mini-boss enemies
+Possible healing ability unlock at higher levels
+
+Round Structure:
+Wave Start: Enemies spawn from multiple points around the map edges
+Combat: Player fights using all available abilities and techniques
+Wave Complete: Brief intermission with healing opportunities
+Level Up: Gain experience to unlock new abilities or upgrade existing ones
+Next Wave: More enemies with increased health/damage spawn
+
+Progression System:
+Experience gained from enemy kills and wave completion
+Ability tree allowing players to unlock and upgrade samurai techniques
+Each level offers choices between different upgrade paths
 
 ## 📃 Requirements
 
-> [!note]
-> This was a web project so that's why you'll see requirements about logging in and uploading data which for you is irrelevant. Focus more on the requirements describing actions taken for gameplay.
+1. Game Initialization & Setup
+1.1. The system shall start the game with the samurai at full health in the center of the battlefield.
+1.2. The system shall initialize Wave 1 with a randomized selection of early-tier enemies.
+1.3. The system shall display the current wave number, player health, and experience points on the HUD.
+1.4. The system shall spawn the first wave of enemies at designated spawn points around the map edges.
 
-1. The user shall register to be able to login.
-2. The user shall login to be able to play a game.
-3. The user shall upload a valid deck file.
-4. The user shall upload a valid cards file.
-5. The user shall upload a valid abilities file.
-6. The user shall select which deck they will use in the game.
-7. The user shall select which deck the AI will use in the game.
-8. The system shall "flip a coin" to decide which player goes first.
-9. The system shall shuffle the user's deck.
-10. The system shall draw the top 7 cards from the user's deck.
-11. If the user does not have a Basic Pokémon in their hand the system shall "mulligan" until they do.
-12. Upon each mulligan, the AI shall draw a card.
-13. The user shall put one of their Basic Pokémon face down as their Active Pokémon.
-14. The user shall put up to 5 more Basic Pokémon face down on their Bench.
-15. Upon a new turn, the system shall draw a card from the deck of the current player.
-16. Upon a new turn, the system shall place the drawn card in the hand of the current player.
-17. The user shall put (up to 5 total) Basic Pokémon cards from their hand onto their Bench.
-18. The user shall Evolve their Pokémon as many times as they choose.
-19. The user shall attach an Energy card from their hand to one of their Pokémon once per turn.
-20. The user shall play Trainer cards (as many as they want, but only one Supporter card and one Stadium card per turn).
-21. The user shall Retreat their Active Pokémon once per turn.
-22. The user shall use as many Abilities as they choose.
-23. The user shall attack the opponent's Active Pokémon.
-24. After a player attacks, the system shall end their turn and start their opponent's turn.
-25. The system shall execute any "special conditions" after a turn is over.
-26. The user shall pick a Victory Card when the opposing Active Pokémon dies.
+2. Movement & Basic Controls
+2.1. The user shall move the samurai in four directions using WASD keys.
+2.2. The user shall perform a dash in any direction using Right-click or Shift key.
+2.3. The system shall apply a cooldown period after each dash to prevent spam.
+2.4. The user shall perform a dodge roll using the Spacebar key.
+2.5. The system shall provide brief invincibility frames during the dodge roll animation.
+2.6. The system shall apply a cooldown period after each dodge roll.
+
+3. Combat System
+3.1. The user shall attack enemies by left-clicking the mouse.
+3.2. The system shall deal damage to enemies within the samurai's sword range.
+3.3. The user shall block incoming attacks by holding the E key.
+3.4. The system shall reduce incoming damage while blocking is active.
+3.5. The system shall limit blocking duration through a stamina system.
+3.6. The system shall regenerate stamina when not blocking.
+
+4. Special Abilities & Orb Collection
+4.1. The system shall spawn ability orbs randomly around the map during each wave.
+4.2. The user shall collect ability orbs by moving the samurai over them.
+4.3. The user shall activate Fire Wave ability using the 1 key after collecting the corresponding orb.
+4.4. The user shall activate Tornado ability using the 2 key after collecting the corresponding orb.
+4.5. The system shall upgrade abilities when the user collects multiple orbs of the same type.
+4.6. The system shall limit the number of ability orbs spawned per wave.
+
+5. Enemy System & Waves
+5.1. The system shall spawn enemies randomly from designated spawn points around the map.
+5.2. The system shall ensure early waves (1-5) contain only basic enemies (goblins, skeletons).
+5.3. The system shall introduce mid-tier enemies (orcs, knights, archers) starting from wave 6.
+5.4. The system shall introduce high-tier enemies (wizards, elite warriors) starting from wave 16.
+5.5. The system shall increase enemy health and damage with each subsequent wave.
+5.6. The system shall increase the number of enemies spawned with each wave progression.
+
+6. Wave Progression & Completion
+6.1. The system shall detect when all enemies in the current wave are defeated.
+6.2. The system shall provide a brief intermission period between waves.
+6.3. The system shall advance to the next wave automatically after the intermission.
+6.4. The system shall award experience points upon wave completion.
+
+7. Healing & Health Management
+7.1. The system shall restore partial health when completing a wave without taking damage.
+7.2. The system shall provide small health recovery after defeating mini-boss type enemies.
+7.3. The system shall display current health status on the HUD at all times.
+
+8. Progression & Leveling
+8.1. The system shall award experience points for each enemy defeated.
+8.2. The system shall allow the user to level up when sufficient experience is gained.
+8.3. The system shall provide upgrade choices for health, stamina, or ability power upon leveling.
+8.4. The system shall save the current level and stats throughout the game session.
+
+9. Game End Conditions
+9.1. The system shall end the game when the samurai's health reaches zero.
+9.2. The system shall display the final wave reached and total score upon game over.
+9.3. The system shall allow the user to restart the game from the beginning.
+
+10. User Interface
+10.1. The system shall display current wave number, health, experience, and available abilities on screen.
+10.2. The system shall show cooldown timers for dash, dodge, and special abilities.
+10.3. The system shall provide visual feedback when collecting orbs or taking damage.
 
 ### 🤖 State Diagram
 
 > [!note]
 > Remember that you'll need diagrams for not only game states but entity states as well.
 
-![State Diagram](./assets/images/StateDiagram.png)
+![State Diagram](./assets/images/Gamestates.jpg)
+
+![Entities Diagram](./assets/images/entities.jpg)
 
 ### 🗺️ Class Diagram
 
-![Class Diagram](./assets/images/ClassDiagram.png)
+![Class Diagram](./assets/images/umldiagram.png)
 
 ### 🧵 Wireframes
 
 > [!note]
-> Your wireframes don't have to be super polished. They can even be black/white and hand drawn. I'm just looking for a rough idea about what you're visualizing.
+> Sprite sheet for characters, enemies and animations will be taken from these sprite sheets:
+> https://www.spriters-resource.com/mobile/finalfantasybraveexvius/asset/194038/
+> https://www.spriters-resource.com/game_boy_advance/finalfantasy1dawnofsouls/asset/25295/
 
-![Main Menu](./assets/images/Main-Menu.png)
 
--   _Let's Play_ will navigate to the main game.
--   _Upload Cards_ will navigation to the forms for uploading and parsing the data files for the game.
--   _Change Log_ will navigate the user to a page with a list of features/changes that have been implemented throughout the development of the game.
+![Loading Screen](./assets/images/pages/1.png)
 
-![Game Board](./assets/images/Game-Board.png)
+- On entry, or between screens such as _Start_ where entities/data have to be loaded, will display this loading screen
 
-We want to keep the GUI as simple and clear as possible by having cards with relevant images to act as a way for the user to intuitively navigate the game. We want to implement a layout that would look like as if one were playing a match of the Pokémon Trading Card Game with physical cards in real life. Clicking on any of the cards will reveal that card's details to the player.
+![Main Menu](./assets/images/pages/2.png)
 
-### 🎨 Assets
+- Simple main menu _Start_ button to start game, _Settings_ button, _Leaderboard_ button to see historical plays (idea would be to store the score in the local storage, cookies or something similar)
 
-We used [app.diagrams.net](https://app.diagrams.net/) to create the wireframes. Wireframes are the equivalent to the skeleton of a web app since they are used to describe the functionality of the product and the users experience.
+![Settings](./assets/images/pages/3.png)
+- Settings page to control sounds, music, and game mode from easy, medium or hard, button to go back to main menu
 
-We plan on following trends already found in other trading card video games, such as Pokémon Trading Card Game Online, Hearthstone, Magic the Gathering Arena, and Gwent.
+![Leaderboard](./assets/images/pages/4.png)
+- Leaderboard for the user to track their score each time they play
 
-The GUI will be kept simple and playful, as to make sure the game is easy to understand what each component does and is, as well as light hearted to keep to the Pokémon theme.
+![Game](./assets/images/tilemaps/gameplayedited.png)
+I plan to create a custom map using assets from a series of tilemaps and putting them together, attached is an example i put together using assets from each tile map 
+-https://kepx.itch.io/pixel-houses-rpg-top-down-pixel-art-asset-pack-16x16?download
+-https://snowhex.itch.io/dungeon-gathering-fire-zone-expansion/download/eyJpZCI6MjYxMzIwNywiZXhwaXJlcyI6MTc2NDYxODE3N30%3d.DidqHUmieZ6dU24KR6qiyWL8oCE%3d
+-https://ninjikin.itch.io/starter-tiles?download
+-https://szadiart.itch.io/rpg-worlds-ca/download/eyJpZCI6NjEwOTUzLCJleHBpcmVzIjoxNzY0NjE4MTY2fQ%3d%3d.pf5lthOWJ77eglIuCETQbYmAsiM%3d
 
-#### 🖼️ Images
 
--   Most images will be used from the well known community driven wikipedia site, [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Main_Page).
--   Especially their [Trading Card Game section](<https://bulbapedia.bulbagarden.net/wiki/Full_Art_card_(TCG)>).
 
-#### ✏️ Fonts
+### 🎨 Assets & 🖼️ Images
 
-For fonts, a simple sans-serif like Roboto will look quite nice. It's a font that is legible, light on storage size, and fun to keep with the theme we're going for. We also used a more cartoonish Pokemon font for the title screen.
-
--   [Pokemon](https://www.dafont.com/pokemon.font)
--   [Roboto](https://fonts.google.com/specimen/Roboto)
+Miro for the diagrams, Canva to create wireframes, the loading screen i took a base template and modified it  
+sprites for game:
+> https://www.spriters-resource.com/mobile/finalfantasybraveexvius/asset/194038/
+> https://www.spriters-resource.com/game_boy_advance/finalfantasy1dawnofsouls/asset/25295/
+fonts:
+> https://en.bestfonts.pro/font/kurut 
+> https://fonts.google.com/specimen/League+Spartan
 
 #### 🔊 Sounds
 
-All sounds were taken from [freesound.org](https://freesound.org) for the actions pertaining to cards.
+- background music will be ( https://www.youtube.com/watch?v=T7k3l7iKflo ) - more to be added
 
--   [Shuffle cards](https://freesound.org/people/VKProduktion/sounds/217502/)
--   [Flip card](https://freesound.org/people/Splashdust/sounds/84322/)
+sword swoosh
+> https://pixabay.com/sound-effects/sword-slice-393847/
+
+sword hitting enemy
+> https://pixabay.com/sound-effects/sword-blade-slicing-flesh-352708/
+> https://pixabay.com/sound-effects/fantasy-game-sword-cut-sound-effect-get-more-on-my-patreon-339824/
+> https://pixabay.com/sound-effects/rpg-sword-attack-combo-34-388950/
+
+player taking damage
+> https://pixabay.com/sound-effects/bone-breaking-393842/
+
+blocking sounds
+>blocking https://pixabay.com/sound-effects/armor-impact-from-sword-393843/
+>enemy death https://pixabay.com/sound-effects/violent-sword-slice-2-393841/
+>player death 1 https://pixabay.com/sound-effects/sword-breaking-sound-effect-393840/
+>player death 2 https://pixabay.com/sound-effects/sword-clattering-to-the-ground-393838/
+
+special attack sounds
+> https://pixabay.com/sound-effects/earth-magic-5-378598/
+> https://pixabay.com/sound-effects/search/magic%20attack/?pagi=2
+> https://pixabay.com/sound-effects/elemental-magic-spell-impact-outgoing-228342/
+> https://pixabay.com/sound-effects/fireball-impact-351961/
+> https://pixabay.com/sound-effects/fireball-whoosh-2-179126/
+> https://pixabay.com/sound-effects/explosion-3-274684/
+> https://pixabay.com/sound-effects/rpg-sword-attack-combo-31-388958/ 
+
 
 ### 📚 References
 
